@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePantry } from '../features/spizarnia';
 import { searchProducts, toPantryItem, useCustomProducts } from '../features/baza';
 import { searchBasic } from '../features/baza/basicProducts.js';
@@ -32,7 +32,7 @@ export default function Products({ onShowPantry }) {
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  const runSearch = async (term) => {
+  const runSearch = useCallback(async (term) => {
     const q = term.trim();
     if (q.length < 2) return;
     abortRef.current?.abort();
@@ -52,7 +52,15 @@ export default function Products({ onShowPantry }) {
     } else {
       setSearch({ status: 'error', term: q, results: [], usda: usdaResults, error: ERRORS[off.reason?.kind] ?? ERRORS.offline });
     }
-  };
+  }, []);
+
+  // wyszukiwanie w trakcie pisania: 600 ms po ostatnim znaku, minimum 3 znaki
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 3 || q === search.term) return undefined;
+    const t = setTimeout(() => runSearch(q), 600);
+    return () => clearTimeout(t); // kolejny znak kasuje poprzedni timer
+  }, [query, search.term, runSearch]);
 
   const onSubmit = (e) => {
     e.preventDefault();
@@ -79,6 +87,7 @@ export default function Products({ onShowPantry }) {
   };
 
   const showScanResult = (product) => {
+    abortRef.current?.abort(); // trwające wyszukiwanie nie może nadpisać wyniku skanu
     setSearch({ status: 'done', term: product.barcode, results: [product], usda: [], error: '' });
     setQuery('');
     setSelectedId(product.id);
