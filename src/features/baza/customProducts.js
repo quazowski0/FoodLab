@@ -23,6 +23,17 @@ export const toNum = (v) => {
   return String(v).trim() !== '' && Number.isFinite(n) ? n : NaN;
 };
 
+// Produkt -> wartości formularza (do edycji)
+export const toForm = (p) => ({
+  name: p.name,
+  brand: p.brand ?? '',
+  barcode: p.barcode ?? '',
+  kcal: p.nutrition?.kcal ?? '',
+  protein: p.nutrition?.protein ?? '',
+  fat: p.nutrition?.fat ?? '',
+  carbs: p.nutrition?.carbs ?? '',
+});
+
 // Sprawdza formularz ręcznego dodania. Zwraca { error } albo { product }.
 export function buildCustomProduct(form) {
   const name = form.name.trim();
@@ -70,5 +81,10 @@ export function useCustomProducts() {
 
   const add = useCallback((product) => setItems((list) => [product, ...list]), []);
   const remove = useCallback((id) => setItems((list) => list.filter((p) => p.id !== id)), []);
-  return { items, add, remove };
+  // id i data dodania zostają stare, reszta z formularza
+  const update = useCallback(
+    (id, product) => setItems((list) => list.map((p) => (p.id === id ? { ...product, id, addedAt: p.addedAt } : p))),
+    [],
+  );
+  return { items, add, update, remove };
 }

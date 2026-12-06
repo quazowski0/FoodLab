@@ -3,6 +3,7 @@ import { usePantry } from '../features/spizarnia';
 import { searchProducts, toPantryItem, useCustomProducts } from '../features/baza';
 import { searchBasic } from '../features/baza/basicProducts.js';
 import { searchUsda } from '../features/baza/usda.js';
+import { toForm } from '../features/baza/customProducts.js';
 import ProductRow from '../features/baza/components/ProductRow.jsx';
 import ProductDetail from '../features/baza/components/ProductDetail.jsx';
 import ManualProductForm from '../features/baza/components/ManualProductForm.jsx';
@@ -27,7 +28,7 @@ export default function Products({ onShowPantry }) {
   const [search, setSearch] = useState({ status: 'idle', term: '', results: [], error: '' });
   const [selectedId, setSelectedId] = useState(null);
   const [added, setAdded] = useState(() => new Set());
-  const [form, setForm] = useState({ open: false, n: 0, defaults: null });
+  const [form, setForm] = useState({ open: false, n: 0, defaults: null, editId: null });
   const abortRef = useRef(null);
 
   useEffect(() => () => abortRef.current?.abort(), []);
@@ -93,16 +94,19 @@ export default function Products({ onShowPantry }) {
     setSelectedId(product.id);
   };
 
-  const openForm = (defaults = null) => setForm((f) => ({ open: true, n: f.n + 1, defaults }));
+  const openForm = (defaults = null, editId = null) => setForm((f) => ({ open: true, n: f.n + 1, defaults, editId }));
 
   const saveCustom = (product) => {
-    custom.add(product);
-    setForm((f) => ({ ...f, open: false }));
-    setSelectedId(product.id);
+    if (form.editId) custom.update(form.editId, product);
+    else custom.add(product);
+    setForm((f) => ({ ...f, open: false, editId: null }));
+    setSelectedId(form.editId ?? product.id);
   };
 
   const removeCustom = (product) => {
     custom.remove(product.id);
+    // usunięto produkt, który był właśnie edytowany: zamykamy formularz, bo nie ma czego zapisać
+    if (form.editId === product.id) setForm((f) => ({ ...f, open: false, editId: null }));
     if (selectedId === product.id) setSelectedId(null);
   };
 
@@ -170,7 +174,7 @@ export default function Products({ onShowPantry }) {
             </div>
             {inSearch && (
               <ProductDetail
-                key={selected.id}
+                key={JSON.stringify(selected)} // po edycji karta wczytuje się z nowymi danymi
                 product={selected}
                 added={added.has(selected.id)}
                 onAdd={addToPantry} onShowPantry={onShowPantry}
@@ -200,11 +204,12 @@ export default function Products({ onShowPantry }) {
           <div className={`pd-results ${inOwn ? 'has-detail' : ''}`}>
             <ul className="pd-list">
               {custom.items.map((p) => (
-                <ProductRow key={p.id} product={p} selected={p.id === selectedId} onSelect={setSelectedId} onRemove={removeCustom} />
+                <ProductRow key={p.id} product={p} selected={p.id === selectedId} onSelect={setSelectedId}
+                  onRemove={removeCustom} onEdit={(prod) => openForm(toForm(prod), prod.id)} />
               ))}
             </ul>
             {inOwn && (
-              <ProductDetail key={selected.id} product={selected} added={added.has(selected.id)} onAdd={addToPantry} onShowPantry={onShowPantry} onClose={() => setSelectedId(null)} />
+              <ProductDetail key={JSON.stringify(selected)} product={selected} added={added.has(selected.id)} onAdd={addToPantry} onShowPantry={onShowPantry} onClose={() => setSelectedId(null)} />
             )}
           </div>
         ) : (
