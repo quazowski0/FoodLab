@@ -15,6 +15,13 @@ export const UNITS = [
   { value: 'opak', label: 'opak.', step: 1 },
 ];
 
+// Gdzie leży produkt. Stare produkty bez tego pola dostają 'szafka' w makeItem().
+export const LOCATIONS = [
+  { value: 'lodowka', label: 'Lodówka' },
+  { value: 'zamrazarka', label: 'Zamrażarka' },
+  { value: 'szafka', label: 'Szafka' },
+];
+
 export const SOON_DAYS = 3; // tyle dni przed końcem daty produkt jest oznaczony jako "kończy się"
 
 /*
@@ -24,6 +31,7 @@ export const SOON_DAYS = 3; // tyle dni przed końcem daty produkt jest oznaczon
     name: string,             // nazwa po polsku, np. "Mleko 2%"
     quantity: number,         // ilość, np. 1.5
     unit: 'szt'|'g'|'kg'|'ml'|'l'|'opak',
+    location: 'lodowka'|'zamrazarka'|'szafka',
     expiry: 'RRRR-MM-DD' | '',// data ważności, pusty napis = bez daty
     addedAt: string,          // ISO, kiedy dodano
     // pola opcjonalne, np. gdy produkt przychodzi z bazy produktów (Open Food Facts):
@@ -33,6 +41,10 @@ export const SOON_DAYS = 3; // tyle dni przed końcem daty produkt jest oznaczon
     nutrition?: { kcal, protein, fat, carbs } // na 100 g / 100 ml
   }
 */
+
+export function locationLabel(location) {
+  return LOCATIONS.find((l) => l.value === location)?.label ?? 'Szafka';
+}
 
 export function unitInfo(unit) {
   return UNITS.find((u) => u.value === unit) ?? UNITS[0];
@@ -59,6 +71,7 @@ export function makeItem(input) {
     name: String(input.name ?? '').trim(),
     quantity: toNumber(input.quantity, 1),
     unit: UNITS.some((u) => u.value === input.unit) ? input.unit : 'szt',
+    location: LOCATIONS.some((l) => l.value === input.location) ? input.location : 'szafka',
     expiry: /^\d{4}-\d{2}-\d{2}$/.test(input.expiry ?? '') ? input.expiry : '',
     addedAt: input.addedAt ?? new Date().toISOString(),
   };
@@ -95,9 +108,13 @@ export function pantryReducer(items, action) {
     case 'add': {
       const item = makeItem(action.item);
       if (!item.name) return items;
-      // ten sam produkt, ta sama jednostka i data: zwiększamy ilość zamiast dublować wiersz
+      // ten sam produkt, ta sama jednostka, data i miejsce: zwiększamy ilość zamiast dublować wiersz
       const same = items.find(
-        (p) => normalizeName(p.name) === normalizeName(item.name) && p.unit === item.unit && p.expiry === item.expiry,
+        (p) =>
+          normalizeName(p.name) === normalizeName(item.name) &&
+          p.unit === item.unit &&
+          p.expiry === item.expiry &&
+          p.location === item.location,
       );
       if (same) {
         return items.map((p) => (p.id === same.id ? { ...p, quantity: toNumber(p.quantity + item.quantity) } : p));

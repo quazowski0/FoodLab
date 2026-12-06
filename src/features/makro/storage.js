@@ -1,15 +1,13 @@
 import { useCallback, useState } from 'react';
 
 // Stan zapisywany w localStorage. Odczyt i zapis w try/catch (tryb prywatny, zablokowane dane).
-// initialValue może być funkcją, jak w useState: liczy się wtedy tylko przy pierwszym renderze.
 export function useLocalStorage(key, initialValue) {
   const [value, setValue] = useState(() => {
-    const start = () => (typeof initialValue === 'function' ? initialValue() : initialValue);
     try {
       const raw = localStorage.getItem(key);
-      return raw === null ? start() : JSON.parse(raw);
+      return raw === null ? initialValue : JSON.parse(raw);
     } catch {
-      return start();
+      return initialValue;
     }
   });
 

@@ -1,9 +1,7 @@
 import DifficultyBadge from './DifficultyBadge.jsx';
 import RecipeImage from './RecipeImage.jsx';
-import { energyValue, useSettings } from '../settings.js';
 
 export default function RecipeCard({ recipe, selected, hint, onSelect }) {
-  const { energy } = useSettings();
   const n = recipe.nutrition;
   const p = recipe.pantry;
   return (
@@ -15,7 +13,7 @@ export default function RecipeCard({ recipe, selected, hint, onSelect }) {
       <span className="mk-card__body">
         <h3 className="mk-card__title">{recipe.title}</h3>
         <span className="mk-card__facts">
-          <span><b>{energyValue(n.kcal, energy)}</b> {energy}</span>
+          <span><b>{n.kcal}</b> kcal</span>
           <span><b>{recipe.readyInMinutes}</b> min</span>
         </span>
         {p?.used > 0 && (
