@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { usePantry } from '../features/spizarnia';
 import { sortPantry } from '../features/spizarnia/pantryStore.js';
 import { analyzeRecipe, queryName, rankRecipes } from '../features/przepisy/ingredients.js';
@@ -9,7 +9,6 @@ import { useFavorites } from '../features/przepisy/favorites.js';
 import { toPantryEntry, useShoppingList } from '../features/przepisy/shoppingList.js';
 import RecipeCard from '../features/przepisy/components/RecipeCard.jsx';
 import Star from '../features/przepisy/components/Star.jsx';
-import RecipeDetail from '../features/przepisy/components/RecipeDetail.jsx';
 import ShoppingList from '../features/przepisy/components/ShoppingList.jsx';
 import '../features/przepisy/przepisy.css';
 
@@ -50,7 +49,6 @@ export default function Recipes() {
     return { status: cache ? 'done' : 'idle', recipes: cache?.recipes ?? [], key: cache ? queryKey : '', error: '', at: cache?.at ?? null };
   });
   const [usage, setUsage] = useState(getUsage);
-  const [selectedId, setSelectedId] = useState(null);
   const [filter, setFilter] = useState('all');
   const [showDesserts, setShowDesserts] = useState(false);
   const [showFav, setShowFav] = useState(false);
@@ -92,7 +90,9 @@ export default function Recipes() {
   const max = FILTERS.find((f) => f.id === filter).max;
   const dessertCount = ranked.filter((x) => x.recipe.dessert).length;
   const visible = ranked.filter((x) => x.analysis.missingCount <= max && (showFav || showDesserts || !x.recipe.dessert));
-  const selected = source.find((r) => r.id === selectedId) ?? favorites.items.find((r) => r.id === selectedId) ?? null;
+  // szczegóły przepisu mają własny adres /przepisy/:id (działa po odświeżeniu i z linku)
+  const navigate = useNavigate();
+  const openRecipe = (id) => navigate(`/przepisy/${encodeURIComponent(id)}`, { state: { from: 'list' } });
 
   const status = HAS_KEY ? api.status : 'done';
   const stale = HAS_KEY && api.status === 'done' && api.key !== queryKey;
@@ -128,6 +128,7 @@ export default function Recipes() {
           <ShoppingList
             items={shopping.items}
             moved={moved}
+            onAdd={(entry) => { setMoved(0); shopping.add(entry); }}
             onToggle={(id) => { setMoved(0); shopping.toggle(id); }}
             onRemove={shopping.remove}
             onClear={() => { setMoved(0); shopping.clear(); }}
@@ -136,21 +137,7 @@ export default function Recipes() {
           />
         )}
 
-        {tab === 'propozycje' && selected && (
-          <RecipeDetail
-            key={selected.id}
-            base={selected}
-            pantry={available}
-            list={shopping.items}
-            onBack={() => setSelectedId(null)}
-            onAddToList={(title, rows) => shopping.addRows(title, rows)}
-            favorite={favorites.isFavorite(selected.id)}
-            onToggleFavorite={favorites.toggle}
-            onUpdateFavorite={favorites.update}
-          />
-        )}
-
-        {tab === 'propozycje' && !selected && (
+        {tab === 'propozycje' && (
           <>
             <div className="rc-bar">
               <p className="rc-muted">
@@ -239,7 +226,7 @@ export default function Recipes() {
                 {visible.length > 0 ? (
                   <ul className="rc-grid">
                     {visible.map(({ recipe, analysis }) => (
-                      <RecipeCard key={recipe.id} recipe={recipe} analysis={analysis} onSelect={setSelectedId}
+                      <RecipeCard key={recipe.id} recipe={recipe} analysis={analysis} onSelect={openRecipe}
                         favorite={favorites.isFavorite(recipe.id)} onToggleFavorite={favorites.toggle} />
                     ))}
                   </ul>

@@ -20,7 +20,7 @@ const USAGE_KEY = 'foodlab.przepisy.uzycie';
 const SUGGEST_KEY = 'foodlab.przepisy.propozycje.v3'; // v3: complexSearch z rodzajem dania i makro
 const DETAILS_KEY = 'foodlab.przepisy.szczegoly';
 
-// Błąd z przyczyną: 'limit' (nasz bezpiecznik), 'quota' (limit Spoonacular), 'key', 'timeout', 'offline', 'http'
+// Błąd z przyczyną: 'limit' (nasz bezpiecznik), 'quota' (limit Spoonacular), 'key', 'notfound', 'timeout', 'offline', 'http'
 export class RecipeApiError extends Error {
   constructor(kind, message) {
     super(message);
@@ -78,6 +78,7 @@ async function request(path, params, signal) {
       write(USAGE_KEY, { date: today(), count: DAILY_LIMIT }); // serwer mówi dość, blokujemy do jutra
       throw new RecipeApiError('quota', 'Limit zapytań Spoonacular został wyczerpany');
     }
+    if (res.status === 404) throw new RecipeApiError('notfound', 'Nie ma takiego przepisu w Spoonacular');
     if (!res.ok) throw new RecipeApiError('http', `Spoonacular: HTTP ${res.status}`);
     return await res.json();
   } catch (err) {
@@ -341,6 +342,17 @@ export function getCachedRecipes() {
 
 export function getCachedDetails(id) {
   return read(DETAILS_KEY, {})[id] ?? null;
+}
+
+// Przepis z zapisanych propozycji (wszystkie zapamiętane wyszukiwania), bez zapytania do API.
+// Potrzebne stronie /przepisy/:id po odświeżeniu. id z adresu to tekst, więc porównujemy jako tekst.
+export function getSuggestionById(id) {
+  const key = String(id);
+  for (const entry of readEntries()) {
+    const hit = entry.recipes.find((r) => String(r.id) === key);
+    if (hit) return markDesserts([hit])[0];
+  }
+  return null;
 }
 
 // Link do przepisu na stronie Spoonacular (gdy limit zapytań się skończył)

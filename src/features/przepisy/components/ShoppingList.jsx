@@ -1,26 +1,33 @@
 import { Link } from 'react-router-dom';
 import { formatAmount } from '../ingredients.js';
+import ShoppingForm from './ShoppingForm.jsx';
 
-// Lista zakupów: odhaczanie kupionych, przeniesienie ich do spiżarni
-export default function ShoppingList({ items, onToggle, onRemove, onClear, onMoveToPantry, onRemoveChecked, moved }) {
+// Lista zakupów: ręczne dopisywanie, odhaczanie kupionych, przeniesienie ich do spiżarni
+export default function ShoppingList({ items, onAdd, onToggle, onRemove, onClear, onMoveToPantry, onRemoveChecked, moved }) {
   const checked = items.filter((x) => x.checked);
+  const form = onAdd ? <ShoppingForm items={items} onAdd={onAdd} /> : null;
 
   if (!items.length) {
     return (
-      <div className="rc-empty">
-        <p>Lista zakupów jest pusta.</p>
-        <p className="rc-muted">Otwórz przepis i dodaj brakujące składniki jednym kliknięciem.</p>
-        {moved > 0 && (
-          <p className="rc-note rc-note--ok" role="status">
-            Przeniesiono do spiżarni: {moved}. <Link to="/spizarnia" className="rc-link">Zobacz spiżarnię</Link>
-          </p>
-        )}
+      <div className="rc-shop">
+        {form}
+        <div className="rc-empty">
+          <p>Lista zakupów jest pusta.</p>
+          <p className="rc-muted">Otwórz przepis i dodaj brakujące składniki jednym kliknięciem albo dopisz coś powyżej.</p>
+          {moved > 0 && (
+            <p className="rc-note rc-note--ok" role="status">
+              Przeniesiono do spiżarni: {moved}. <Link to="/spizarnia" className="rc-link">Zobacz spiżarnię</Link>
+            </p>
+          )}
+        </div>
       </div>
     );
   }
 
   return (
     <div className="rc-shop">
+      {/* formularz na tej samej pozycji co przy pustej liście: React go nie przemontowuje i komunikat zostaje */}
+      {form}
       <p className="rc-muted" aria-live="polite">
         {items.length - checked.length === 0 ? 'Wszystko kupione.' : `Do kupienia: ${items.length - checked.length} z ${items.length}`}
       </p>
