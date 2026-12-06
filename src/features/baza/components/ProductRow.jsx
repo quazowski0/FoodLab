@@ -3,7 +3,7 @@ import Thumb from './Thumb.jsx';
 const fmt = (n) => Number(n).toLocaleString('pl-PL', { maximumFractionDigits: 1 });
 
 // Jeden wynik na liście wyników
-export default function ProductRow({ product, selected, onSelect, onRemove }) {
+export default function ProductRow({ product, selected, onSelect, onRemove, onEdit }) {
   const n = product.nutrition;
   return (
     <li className="pd-row-wrap">
@@ -28,6 +28,11 @@ export default function ProductRow({ product, selected, onSelect, onRemove }) {
           )}
         </span>
       </button>
+      {onEdit && (
+        <button type="button" className="pd-icon-btn" onClick={() => onEdit(product)} aria-label={`Edytuj: ${product.name}`} title="Edytuj">
+          ✎
+        </button>
+      )}
       {onRemove && (
         <button type="button" className="pd-icon-btn pd-icon-btn--danger" onClick={() => onRemove(product)} aria-label={`Usuń: ${product.name}`} title="Usuń">
           ×
