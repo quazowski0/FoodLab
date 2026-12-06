@@ -3,6 +3,7 @@ import Home from './pages/Home.jsx';
 import Summary from './pages/Summary.jsx';
 import PantryHub from './pages/PantryHub.jsx';
 import Recipes from './pages/Recipes.jsx';
+import ProductPage from './pages/ProductPage.jsx';
 import { PantryProvider } from './features/spizarnia';
 import ThemeToggle from './components/ThemeToggle.jsx';
 import Footer from './components/Footer.jsx';
@@ -52,6 +53,7 @@ function AppShell() {
           <Route path="/spizarnia" element={<PantryHub />} />
           {/* stary adres bazy produktów: baza jest teraz częścią spiżarni */}
           <Route path="/baza" element={<Navigate to="/spizarnia?zakladka=baza" replace />} />
+          <Route path="/produkt/:kod" element={<ProductPage />} />
           <Route path="/przepisy" element={<Recipes />} />
           <Route path="/podsumowanie" element={<Summary />} />
           <Route path="*" element={<NotFound />} />
