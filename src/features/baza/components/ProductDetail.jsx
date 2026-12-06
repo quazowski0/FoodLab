@@ -77,6 +77,10 @@ export default function ProductDetail({ product, added, onAdd, onCompleteManuall
         {SOURCE_LABEL[product.source]}
         {product.barcode ? ` · kod ${product.barcode}` : ''}
       </p>
+      {/* strona produktu czyta tylko Open Food Facts, więc własne produkty nie dostają linku */}
+      {product.barcode && product.source === 'openfoodfacts' && (
+        <Link to={`/produkt/${product.barcode}`} className="pd-link">Link do produktu</Link>
+      )}
 
       {adding ? (
         <div className="pd-detail__add">
