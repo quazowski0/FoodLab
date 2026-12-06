@@ -1,4 +1,4 @@
-import { expiryLabel, expiryStatus, formatDate, formatQuantity, unitInfo } from '../pantryStore.js';
+import { expiryLabel, expiryStatus, formatDate, formatQuantity, locationLabel, unitInfo } from '../pantryStore.js';
 import PantryForm from './PantryForm.jsx';
 import { productImage, Thumb } from '../../baza';
 
@@ -35,6 +35,7 @@ export default function PantryItem({ item, editing, onEdit, onCancelEdit, onSave
         <h3 className="sp-item__name">{item.name}</h3>
         <p className="sp-item__meta">
           <span className={`sp-badge sp-badge--${status}`}>{STATUS_TEXT[status]}</span>
+          <span className="sp-item__place">{locationLabel(item.location)}</span>
           <span>{expiryLabel(item.expiry)}</span>
           {item.expiry && <span className="sp-item__date">{formatDate(item.expiry)}</span>}
         </p>

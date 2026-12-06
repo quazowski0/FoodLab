@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import PantryForm from '../../spizarnia/components/PantryForm.jsx';
 import { toPantryItem } from '../pantryBridge.js';
 import Thumb from './Thumb.jsx';
-import { energyValue, useSettings } from '../../makro/settings.js';
 
 const MACROS = [
   { key: 'protein', label: 'Białko', cls: 'protein' },
@@ -18,7 +17,6 @@ const SOURCE_LABEL = { openfoodfacts: 'Open Food Facts', reczne: 'Własny produk
 // "Dodaj do spiżarni" otwiera formularz spiżarni (Olek), żeby ustawić ilość i datę ważności.
 export default function ProductDetail({ product, added, onAdd, onCompleteManually, onClose, onShowPantry }) {
   const [adding, setAdding] = useState(false);
-  const { energy } = useSettings();
   const n = product.nutrition;
   const maxMacro = n ? Math.max(n.protein, n.fat, n.carbs, 1) : 1;
 
@@ -44,7 +42,7 @@ export default function ProductDetail({ product, added, onAdd, onCompleteManuall
       {n ? (
         <>
           <p className="pd-kcal">
-            {energyValue(n.kcal, energy).toLocaleString('pl-PL')} <small>{energy} na 100 g</small>
+            {fmt(n.kcal)} <small>kcal na 100 g</small>
           </p>
           <ul className="pd-macros">
             {MACROS.map(({ key, label, cls }) => (

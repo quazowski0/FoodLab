@@ -1,4 +1,17 @@
-import { useSettings } from '../features/makro/settings.js';
+import { useEffect, useState } from 'react';
+
+const STORAGE_KEY = 'foodlab-theme';
+
+// Startowy tryb: zapisany wybór, a jeśli go nie ma, ustawienie systemu
+function initialTheme() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // localStorage może być zablokowany (tryb prywatny)
+  }
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
 
 const SunIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
@@ -15,17 +28,30 @@ const MoonIcon = () => (
   </svg>
 );
 
-// Przycisk jasny / ciemny w górnym pasku. Motyw siedzi w globalnych ustawieniach (useSettings),
-// a SettingsProvider zapisuje go w localStorage i ustawia na <html data-theme>.
+// Przycisk jasny / ciemny w górnym pasku. Wybór zapisuje się w localStorage.
 export default function ThemeToggle() {
-  const { theme, set } = useSettings();
+  const [theme, setTheme] = useState(initialTheme);
   const isDark = theme === 'dark';
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    // pasek przeglądarki na telefonie w kolorze tła wybranego trybu
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+      meta.removeAttribute('media');
+      meta.setAttribute('content', theme === 'dark' ? '#121311' : '#e9e6df');
+    });
+    try {
+      localStorage.setItem(STORAGE_KEY, theme);
+    } catch {
+      // ignorujemy, tryb i tak działa do odświeżenia strony
+    }
+  }, [theme]);
 
   return (
     <button
       type="button"
       className="theme-toggle"
-      onClick={() => set('theme', isDark ? 'light' : 'dark')}
+      onClick={() => setTheme(isDark ? 'light' : 'dark')}
       aria-label={isDark ? 'Włącz tryb jasny' : 'Włącz tryb ciemny'}
       title={isDark ? 'Tryb jasny' : 'Tryb ciemny'}
     >

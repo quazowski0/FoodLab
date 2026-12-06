@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { usePantry } from '../features/spizarnia';
-import { SORTS, expiryStatus, normalizeName, sortPantry } from '../features/spizarnia/pantryStore.js';
+import { LOCATIONS, SORTS, expiryStatus, normalizeName, sortPantry } from '../features/spizarnia/pantryStore.js';
 import PantryItem from '../features/spizarnia/components/PantryItem.jsx';
 
 const SORT_KEY = 'foodlab.spizarnia.sort';
@@ -19,6 +19,7 @@ export default function Pantry({ onOpenBase }) {
   const { items, updateItem, removeItem, changeQuantity, restoreItem, removeExpired } = usePantry();
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState(readSort);
+  const [place, setPlace] = useState('all'); // filtr miejsca: 'all' albo wartość z LOCATIONS
   const [editingId, setEditingId] = useState(null);
   const [undo, setUndo] = useState(null); // ostatnio usunięty produkt, do cofnięcia
 
@@ -48,9 +49,11 @@ export default function Pantry({ onOpenBase }) {
 
   const visible = useMemo(() => {
     const q = normalizeName(query);
-    const filtered = q ? items.filter((p) => normalizeName(p.name).includes(q)) : items;
+    const filtered = items.filter(
+      (p) => (!q || normalizeName(p.name).includes(q)) && (place === 'all' || p.location === place),
+    );
     return sortPantry(filtered, sort);
-  }, [items, query, sort]);
+  }, [items, query, sort, place]);
 
   const remove = (item) => {
     setUndo({ item, index: items.findIndex((p) => p.id === item.id) });
@@ -85,6 +88,13 @@ export default function Pantry({ onOpenBase }) {
               placeholder="Szukaj w spiżarni"
               aria-label="Szukaj w spiżarni"
             />
+            <div className="sp-seg" role="group" aria-label="Miejsce">
+              {[{ value: 'all', label: 'Wszędzie' }, ...LOCATIONS].map((l) => (
+                <button key={l.value} type="button" className="sp-seg__btn" aria-pressed={place === l.value} onClick={() => setPlace(l.value)}>
+                  {l.label}
+                </button>
+              ))}
+            </div>
             <div className="sp-seg" role="group" aria-label="Sortowanie">
               {SORTS.map((s) => (
                 <button key={s.value} type="button" className="sp-seg__btn" aria-pressed={sort === s.value} onClick={() => setSort(s.value)}>
@@ -124,7 +134,7 @@ export default function Pantry({ onOpenBase }) {
           <p className="sp-empty">
             {items.length === 0
               ? 'Spiżarnia jest pusta. Kliknij „Dodaj produkt”, znajdź go w bazie albo zeskanuj kod.'
-              : 'Nic nie pasuje do wyszukiwania.'}
+              : 'Nic nie pasuje do wyszukiwania albo wybranego miejsca.'}
           </p>
         )}
       </section>

@@ -217,27 +217,6 @@ a {
   text-decoration: underline;
   text-decoration-thickness: 2px;
 }
-.topbar__tools {
-  display: flex;
-  gap: 8px;
-}
-.energy-toggle {
-  min-width: 52px;
-  height: 40px;
-  padding: 0 8px;
-  border: 2px solid var(--ink);
-  background: transparent;
-  color: var(--text-h);
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-  border-radius: 0;
-}
-.energy-toggle:hover {
-  background: var(--ink);
-  color: var(--paper);
-}
 .theme-toggle {
   display: grid;
   place-items: center;
@@ -828,9 +807,6 @@ a {
   }
   .theme-toggle {
     width: 44px;
-    height: 44px;
-  }
-  .energy-toggle {
     height: 44px;
   }
   .rc-icon-btn {

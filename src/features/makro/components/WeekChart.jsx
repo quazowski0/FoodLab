@@ -1,12 +1,9 @@
-import { energyValue, useSettings } from '../settings.js';
+import { fmt } from '../nutrition.js';
 
 const W = 640, H = 220, L = 48, R = 12, T = 22, B = 34;
 
 // Kalorie z ostatnich 7 dni na tle celu (linia przerywana)
 export default function WeekChart({ days, goalKcal }) {
-  const { energy } = useSettings();
-  // wykres liczy w kcal, w wybranej jednostce są tylko podpisy
-  const fmt = (kcal) => energyValue(kcal, energy).toLocaleString('pl-PL');
   const ph = H - T - B;
   const pw = W - L - R;
   const top = Math.ceil((Math.max(goalKcal, ...days.map((d) => d.kcal)) * 1.12) / 500) * 500 || 500;
@@ -17,7 +14,7 @@ export default function WeekChart({ days, goalKcal }) {
   for (let g = 0; g <= top; g += 1000) grid.push(g);
 
   return (
-    <svg className="mk-week" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Energia z ostatnich 7 dni względem celu, w ${energy}`}>
+    <svg className="mk-week" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Kalorie z ostatnich 7 dni względem celu">
       {grid.map((g) => (
         <g key={g}>
           <line x1={L} x2={W - R} y1={y(g)} y2={y(g)} stroke="var(--border)" />
@@ -41,7 +38,7 @@ export default function WeekChart({ days, goalKcal }) {
         );
       })}
       <line x1={L} x2={W - R} y1={y(goalKcal)} y2={y(goalKcal)} stroke="var(--text-h)" strokeWidth="1.5" strokeDasharray="5 5" />
-      <text x={W - R} y={y(goalKcal) - 6} textAnchor="end" fontSize="11" fontWeight="700" fill="var(--text-h)">cel {fmt(goalKcal)} {energy}</text>
+      <text x={W - R} y={y(goalKcal) - 6} textAnchor="end" fontSize="11" fontWeight="700" fill="var(--text-h)">cel {fmt(goalKcal)}</text>
     </svg>
   );
 }

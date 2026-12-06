@@ -3,12 +3,11 @@ import DifficultyBadge from './DifficultyBadge.jsx';
 import RecipeImage from './RecipeImage.jsx';
 import Select from './Select.jsx';
 import { kcalShares, MACROS } from '../nutrition.js';
-import { energyValue, formatEnergy, useSettings } from '../settings.js';
 
 const DONUT_R = 44;
 const COLORS = { protein: 'var(--mk-protein)', fat: 'var(--mk-fat)', carbs: 'var(--mk-carbs)' };
 
-function Donut({ nutrition, portions, energy }) {
+function Donut({ nutrition, portions }) {
   const shares = kcalShares(nutrition);
   const C = 2 * Math.PI * DONUT_R;
   // początek każdego segmentu = suma długości poprzednich
@@ -24,8 +23,8 @@ function Donut({ nutrition, portions, energy }) {
         <circle key={key} cx="60" cy="60" r={DONUT_R} fill="none" stroke={COLORS[key]} strokeWidth="14"
           strokeDasharray={`${Math.max(len - 2, 0)} ${C}`} strokeDashoffset={-start} transform="rotate(-90 60 60)" />
       ))}
-      <text x="60" y="60" textAnchor="middle" fontSize="20" fontWeight="800" fill="var(--text-h)">{energyValue(nutrition.kcal * portions, energy)}</text>
-      <text x="60" y="76" textAnchor="middle" fontSize="10" fill="var(--muted)">{energy}</text>
+      <text x="60" y="60" textAnchor="middle" fontSize="20" fontWeight="800" fill="var(--text-h)">{Math.round(nutrition.kcal * portions)}</text>
+      <text x="60" y="76" textAnchor="middle" fontSize="10" fill="var(--muted)">kcal</text>
     </svg>
   );
 }
@@ -36,7 +35,6 @@ const portionWord = (n) => (n === 1 ? 'porcja' : n < 5 ? 'porcje' : 'porcji');
 export default function MacroCard({ recipe, plan, defaultSlot, onCook, message, children }) {
   const [portions, setPortions] = useState(1);
   const [slot, setSlot] = useState(defaultSlot ?? plan[plan.length - 1].key);
-  const { energy } = useSettings();
 
   if (!recipe) {
     return <aside className="mk-detail"><p className="mk-muted">Wybierz przepis, żeby zobaczyć makro.</p></aside>;
@@ -54,7 +52,7 @@ export default function MacroCard({ recipe, plan, defaultSlot, onCook, message, 
         <h3>{recipe.title}</h3>
       </div>
       <div className="mk-donut-row">
-        <Donut nutrition={n} portions={portions} energy={energy} />
+        <Donut nutrition={n} portions={portions} />
         <div className="mk-legend">
           {MACROS.map(({ key, label }) => (
             <div key={key}>
@@ -75,7 +73,7 @@ export default function MacroCard({ recipe, plan, defaultSlot, onCook, message, 
           labelledBy="mk-slot-label"
           value={slot}
           onChange={setSlot}
-          options={plan.map((s) => ({ value: s.key, label: s.name, note: `cel ${formatEnergy(s.target, energy)}` }))}
+          options={plan.map((s) => ({ value: s.key, label: s.name, note: `cel ${s.target} kcal` }))}
         />
       </div>
       <div className="mk-cook">

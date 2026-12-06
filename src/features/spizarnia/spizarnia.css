@@ -53,6 +53,8 @@
   grid-template-columns: minmax(0, 2fr) minmax(0, 0.8fr) minmax(0, 2.2fr);
 }
 .sp-field--date { grid-column: 1 / -1; }
+.sp-field--loc { grid-column: 1 / -1; }
+.sp-field--loc .sp-seg { max-width: 420px; }
 .sp-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .sp-field__label { font-size: 0.82rem; font-weight: 650; color: var(--text-h); }
 .sp-input {
@@ -149,6 +151,7 @@
 .sp-item__name { font-size: 1rem; margin: 0 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sp-item__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; font-size: 0.84rem; color: var(--muted); }
 .sp-item__date { font-variant-numeric: tabular-nums; }
+.sp-item__place { font-size: 0.78rem; }
 .sp-item__actions { display: flex; gap: 6px; }
 
 .sp-badge { font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
@@ -177,7 +180,7 @@
 
 @media (max-width: 760px) {
   .sp-form__grid { grid-template-columns: minmax(0, 1fr) 110px; }
-  .sp-field--unit, .sp-field--date { grid-column: 1 / -1; }
+  .sp-field--unit, .sp-field--loc, .sp-field--date { grid-column: 1 / -1; }
   .sp-panel { padding: 18px; }
   .sp-item { grid-template-columns: auto minmax(0, 1fr) auto; }
   .sp-qty { grid-column: 2; justify-self: start; }

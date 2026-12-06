@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { UNITS, addDays } from '../pantryStore.js';
+import { LOCATIONS, UNITS, addDays, daysUntil, todayKey } from '../pantryStore.js';
 
 const QUICK_DATES = [
   { label: 'Za 3 dni', days: 3 },
@@ -7,7 +7,9 @@ const QUICK_DATES = [
   { label: 'Za miesiąc', days: 30 },
 ];
 
-const EMPTY = { name: '', quantity: '1', unit: 'szt', expiry: '' };
+const MAX_DAYS = 5 * 365; // dłużej niż 5 lat to prawie na pewno literówka w roku
+
+const EMPTY = { name: '', quantity: '1', unit: 'szt', location: 'lodowka', expiry: '' };
 
 function fmt(n) {
   return Number(n).toLocaleString('pl-PL', { maximumFractionDigits: 1 });
@@ -30,6 +32,13 @@ export default function PantryForm({ initial, defaults, onSubmit, onCancel, comp
     const quantity = Number(String(form.quantity).replace(',', '.'));
     if (!form.name.trim()) return setError('Wpisz nazwę produktu.');
     if (!Number.isFinite(quantity) || quantity <= 0) return setError('Ilość musi być większa od zera.');
+    if (quantity > 100000) return setError('Ta ilość jest zbyt duża. Sprawdź jednostkę.');
+    if (form.expiry) {
+      const days = daysUntil(form.expiry);
+      // przy edycji pozwalamy zostawić starą datę, przy dodawaniu nowego produktu nie
+      if (!initial && days < 0) return setError('Data ważności już minęła. Sprawdź datę albo wybierz „Bez daty”.');
+      if (days > MAX_DAYS) return setError('Data ważności jest dalej niż za 5 lat. Sprawdź rok.');
+    }
     setError('');
     onSubmit({ ...form, name: form.name.trim(), quantity });
     if (!initial) setForm((f) => ({ ...EMPTY, unit: f.unit }));
@@ -97,12 +106,30 @@ export default function PantryForm({ initial, defaults, onSubmit, onCancel, comp
           </div>
         </div>
 
+        <div className="sp-field sp-field--loc">
+          <span className="sp-field__label" id={`${uid}-loc`}>Gdzie leży</span>
+          <div className="sp-seg" role="group" aria-labelledby={`${uid}-loc`}>
+            {LOCATIONS.map((l) => (
+              <button
+                key={l.value}
+                type="button"
+                className="sp-seg__btn"
+                aria-pressed={form.location === l.value}
+                onClick={() => set('location', l.value)}
+              >
+                {l.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div className="sp-field sp-field--date">
           <label className="sp-field__label" htmlFor={`${uid}-date`}>Data ważności</label>
           <input
             id={`${uid}-date`}
             className="sp-input"
             type="date"
+            min={initial ? undefined : todayKey()}
             value={form.expiry}
             onChange={(e) => set('expiry', e.target.value)}
           />

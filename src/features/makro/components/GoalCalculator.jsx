@@ -1,11 +1,10 @@
+import { fmt } from '../nutrition.js';
 import { ACTIVITY_LEVELS, GOAL_TYPES } from '../goals.js';
-import { energyValue, formatEnergy, useSettings } from '../settings.js';
 
 const dec = (x) => String(x).replace('.', ',');
 
 // Zakładka „Cele”: podsumowanie odpowiedzi z ankiety i wyliczony cel
 export default function GoalCalculator({ profile, goals, plan, onEdit }) {
-  const { energy } = useSettings();
   const activity = ACTIVITY_LEVELS.find((a) => a.value === Number(profile.activity));
   const goal = GOAL_TYPES.find((g) => g.value === profile.goal);
 
@@ -25,7 +24,7 @@ export default function GoalCalculator({ profile, goals, plan, onEdit }) {
 
       <div className="mk-calc__out">
         <span className="mk-field__label">Dzienny cel</span>
-        <div className="mk-big">{energyValue(goals.kcal, energy).toLocaleString('pl-PL')} <small>{energy}</small></div>
+        <div className="mk-big">{fmt(goals.kcal)} <small>kcal</small></div>
         <div className="mk-split3">
           <div><i style={{ background: 'var(--mk-protein)' }} /><b>{goals.protein} g</b><span>białko</span></div>
           <div><i style={{ background: 'var(--mk-fat)' }} /><b>{goals.fat} g</b><span>tłuszcze</span></div>
@@ -34,7 +33,7 @@ export default function GoalCalculator({ profile, goals, plan, onEdit }) {
         <span className="mk-field__label">Podział na posiłki</span>
         <div className="mk-plan">
           {plan.map((s) => (
-            <div key={s.key}><span className="mk-plan__name">{s.name}</span><span>{s.pct}%</span><b>{formatEnergy(s.target, energy)}</b></div>
+            <div key={s.key}><span className="mk-plan__name">{s.name}</span><span>{s.pct}%</span><b>{fmt(s.target)} kcal</b></div>
           ))}
         </div>
         <details className="mk-formula">
