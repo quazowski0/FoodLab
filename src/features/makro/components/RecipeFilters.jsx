@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { DIFFICULTY_LABELS, DIFFICULTY_LEVELS } from '../difficulty.js';
 import { KCAL_NO_LIMIT, SORT_OPTIONS } from '../filters.js';
-import { fmt } from '../nutrition.js';
+import { formatEnergy, useSettings } from '../settings.js';
 
 // Ile ręcznych filtrów odbiega od domyślnych (liczba na przycisku „Więcej filtrów”)
 function countActive(f) {
@@ -14,6 +14,7 @@ function countActive(f) {
 
 export default function RecipeFilters({ filters, onChange, next }) {
   const [open, setOpen] = useState(false);
+  const { energy } = useSettings();
   const set = (patch) => onChange({ ...filters, ...patch, preset: null });
 
   const toggleLevel = (level) => {
@@ -21,7 +22,7 @@ export default function RecipeFilters({ filters, onChange, next }) {
     set({ difficulty: has ? filters.difficulty.filter((l) => l !== level) : [...filters.difficulty, level] });
   };
 
-  const fitLabel = next.slot ? `${next.slot.name}: do ${fmt(next.kcal)} kcal` : `zostało ${fmt(next.kcal)} kcal`;
+  const fitLabel = next.slot ? `${next.slot.name}: do ${formatEnergy(next.kcal, energy)}` : `zostało ${formatEnergy(next.kcal, energy)}`;
   const active = countActive(filters);
 
   return (
@@ -42,7 +43,7 @@ export default function RecipeFilters({ filters, onChange, next }) {
           <div className="mk-field">
             <label className="mk-field__label" htmlFor="mk-kcal">
               Maks. kalorii na porcję
-              <output htmlFor="mk-kcal">{filters.fitDay ? 'ustawia filtr dnia' : filters.maxKcal >= KCAL_NO_LIMIT ? 'bez limitu' : `${filters.maxKcal} kcal`}</output>
+              <output htmlFor="mk-kcal">{filters.fitDay ? 'ustawia filtr dnia' : filters.maxKcal >= KCAL_NO_LIMIT ? 'bez limitu' : formatEnergy(filters.maxKcal, energy)}</output>
             </label>
             <input id="mk-kcal" type="range" min="200" max={KCAL_NO_LIMIT} step="50" value={filters.maxKcal} disabled={filters.fitDay}
               onChange={(e) => set({ maxKcal: Number(e.target.value) })} />

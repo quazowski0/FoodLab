@@ -13,6 +13,7 @@ import { DEFAULT_PROFILE, calcGoals } from '../features/makro/goals.js';
 import { buildPlan, nextBudget, slotBudget, slotForCategory, SLOTS } from '../features/makro/mealPlan.js';
 import { fmt, proteinShare, sumMeals } from '../features/makro/nutrition.js';
 import { useLocalStorage } from '../features/makro/storage.js';
+import { formatEnergy, useSettings } from '../features/makro/settings.js';
 import { CATEGORIES, SLOT_TO_CATEGORY } from '../features/makro/categories.js';
 import { useDailyLog } from '../features/makro/useDailyLog.js';
 import RecipeFilters from '../features/makro/components/RecipeFilters.jsx';
@@ -25,10 +26,10 @@ import GoalCalculator from '../features/makro/components/GoalCalculator.jsx';
 import Onboarding from '../features/makro/components/Onboarding.jsx';
 
 // Podpowiedź pod kartą: jak danie wpasuje się w resztę dnia
-function recipeHint(n, totals, goals) {
+function recipeHint(n, totals, goals, energy) {
   const remKcal = goals.kcal - totals.kcal;
   const remFat = goals.fat - totals.fat;
-  if (n.kcal > remKcal) return { tone: 'bad', text: `Przekroczy dzienny limit o ${fmt(n.kcal - Math.max(remKcal, 0))} kcal` };
+  if (n.kcal > remKcal) return { tone: 'bad', text: `Przekroczy dzienny limit o ${formatEnergy(n.kcal - Math.max(remKcal, 0), energy)}` };
   if (n.fat > remFat) return { tone: 'warn', text: `Dużo tłuszczu: cel przekroczony o ${fmt(n.fat - Math.max(remFat, 0))} g` };
   if (proteinShare(n) >= 0.25) return { tone: 'good', text: `Pokryje ${Math.round((n.protein / goals.protein) * 100)}% dziennego białka` };
   return null; // neutralnych podpowiedzi nie pokazujemy, żeby nie zaśmiecać kart
@@ -54,6 +55,7 @@ export default function Summary() {
   const { meals, addMeal, removeMeal, lastDays } = useDailyLog();
   const [selectedId, setSelectedId] = useState(null);
   const [message, setMessage] = useState('');
+  const { energy } = useSettings();
   const [tab, setTab] = useLocalStorage('foodlab.zakladka', 'dzis');
   const [editing, setEditing] = useState(false);
   const [category, setCategory] = useState(null); // null = kategoria pasująca do następnego posiłku
@@ -135,7 +137,7 @@ export default function Summary() {
       carbs: Math.round(n.carbs * portions),
     };
     addMeal(meal);
-    setMessage(`${SLOTS[slot].name}: dodano ${meal.kcal} kcal do bilansu dnia`);
+    setMessage(`${SLOTS[slot].name}: dodano ${formatEnergy(meal.kcal, energy)} do bilansu dnia`);
     // składniki z przepisu (ilości na całe danie) przeliczamy na zjedzone porcje
     const rows = recipe.ingredients?.length ? pantryUsage(scaleRecipe(recipe, portions / (recipe.servings || 1)), available) : [];
     setUsage(rows.length ? { recipeId: recipe.id, rows, done: false } : null);
@@ -233,7 +235,7 @@ export default function Summary() {
                   {onlyPantry
                     ? 'Ze spiżarni nie da się zrobić nic z tej kategorii (brakuje więcej niż 2 składników). Wyłącz „Z tego, co mam” albo dodaj produkty do spiżarni.'
                     : filters.fitDay
-                    ? `W tej kategorii nic nie mieści się w ${fmt(budget.kcal)} kcal. Wyłącz filtr dnia albo wybierz inną kategorię.`
+                    ? `W tej kategorii nic nie mieści się w ${formatEnergy(budget.kcal, energy)}. Wyłącz filtr dnia albo wybierz inną kategorię.`
                     : 'Brak przepisów w tej kategorii dla wybranych filtrów.'}
                 </div>
               )}
@@ -243,7 +245,7 @@ export default function Summary() {
                       <h3 className="mk-group__title">{g.label}<span>{g.items.length}</span></h3>
                       <div className="mk-grid">
                         {g.items.map((r) => (
-                          <RecipeCard key={r.id} recipe={r} selected={selected?.id === r.id} hint={recipeHint(r.nutrition, totals, goals)} onSelect={selectRecipe} />
+                          <RecipeCard key={r.id} recipe={r} selected={selected?.id === r.id} hint={recipeHint(r.nutrition, totals, goals, energy)} onSelect={selectRecipe} />
                         ))}
                       </div>
                     </div>
@@ -251,7 +253,7 @@ export default function Summary() {
                 : visible.length > 0 && (
                     <div className="mk-grid">
                       {visible.map((r) => (
-                        <RecipeCard key={r.id} recipe={r} selected={selected?.id === r.id} hint={recipeHint(r.nutrition, totals, goals)} onSelect={selectRecipe} />
+                        <RecipeCard key={r.id} recipe={r} selected={selected?.id === r.id} hint={recipeHint(r.nutrition, totals, goals, energy)} onSelect={selectRecipe} />
                       ))}
                     </div>
                   )}
