@@ -6,7 +6,9 @@ import Recipes from './pages/Recipes.jsx';
 import RecipePage from './pages/RecipePage.jsx';
 import ProductPage from './pages/ProductPage.jsx';
 import { PantryProvider } from './features/spizarnia';
+import SettingsProvider from './features/makro/SettingsProvider.jsx';
 import ThemeToggle from './components/ThemeToggle.jsx';
+import EnergyToggle from './components/EnergyToggle.jsx';
 import Footer from './components/Footer.jsx';
 
 const NotFound = () => (
@@ -42,7 +44,11 @@ function AppShell() {
               </NavLink>
             ))}
           </nav>
-          <ThemeToggle />
+          {/* ustawienia globalne (useSettings): jednostka energii i motyw */}
+          <div className="topbar__tools">
+            <EnergyToggle />
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
@@ -63,17 +69,20 @@ function AppShell() {
       </main>
 
       <Footer />
-      </div>
+    </div>
   );
 }
 
 function App() {
   return (
     <Router>
-      {/* wspólny stan spiżarni dla wszystkich modułów: usePantry() */}
-      <PantryProvider>
-        <AppShell />
-      </PantryProvider>
+      {/* ustawienia widoczne w całej aplikacji (motyw, kcal/kJ): useSettings() */}
+      <SettingsProvider>
+        {/* wspólny stan spiżarni dla wszystkich modułów: usePantry() */}
+        <PantryProvider>
+          <AppShell />
+        </PantryProvider>
+      </SettingsProvider>
     </Router>
   );
 }
