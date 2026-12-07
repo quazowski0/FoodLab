@@ -100,6 +100,28 @@ export function addManual(list, entry) {
   return [...list, { id: newId(), name: entry.name, amount: entry.amount, unit: entry.unit, checked: false, recipes: [] }];
 }
 
+/* ---------- przyciski − / + przy pozycji ---------- */
+
+// Krok zależny od jednostki, jak w spiżarni: g i ml po 100, kg i l po 0,5, reszta (szt, opak, łyżki...) po 1
+const STEPS = { g: 100, ml: 100, kg: 0.5, l: 0.5 };
+export const amountStep = (unit) => STEPS[normalize(unit)] ?? 1;
+
+// Minus nie schodzi poniżej jednego kroku (do usuwania jest ×), plus nie przekracza MAX_AMOUNT
+export const canDecrease = (item) => (Number(item.amount) || 0) > amountStep(item.unit);
+export const canIncrease = (item) => (Number(item.amount) || 0) + amountStep(item.unit) <= MAX_AMOUNT;
+
+// Zmienia ilość pozycji o jeden krok (direction: 1 = plus, -1 = minus).
+// Zmieniona pozycja wraca do "do kupienia", tak jak przy dopisaniu braków z przepisu.
+export function changeAmount(list, id, direction) {
+  return list.map((x) => {
+    if (x.id !== id) return x;
+    if (direction < 0 ? !canDecrease(x) : !canIncrease(x)) return x;
+    const step = amountStep(x.unit);
+    const next = Math.max(step, (Number(x.amount) || 0) + direction * step);
+    return { ...x, amount: round(next), checked: false };
+  });
+}
+
 // Czy wszystkie braki z tego przepisu są już na liście (żeby nie dodawać ich drugi raz)
 export function allOnList(list, rows) {
   return rows.length > 0 && rows.every((r) => list.some((x) => sameEntry(x, { name: r.ingredient.name, unit: r.ingredient.unit ?? '' })));
@@ -129,10 +151,11 @@ export function useShoppingList() {
   const add = useCallback((entry) => setItems((l) => addManual(l, entry)), []);
   const toggle = useCallback((id) => setItems((l) => l.map((x) => (x.id === id ? { ...x, checked: !x.checked } : x))), []);
   const remove = useCallback((id) => setItems((l) => l.filter((x) => x.id !== id)), []);
+  const changeBy = useCallback((id, direction) => setItems((l) => changeAmount(l, id, direction)), []);
   const removeMany = useCallback((ids) => setItems((l) => l.filter((x) => !ids.includes(x.id))), []);
   const clear = useCallback(() => setItems([]), []);
 
-  return { items, addRows, add, toggle, remove, removeMany, clear };
+  return { items, addRows, add, toggle, remove, removeMany, clear, changeAmount: changeBy };
 }
 
 // Kupione rzeczy wędrują do spiżarni: jednostkę sprowadzamy do tych, które zna spiżarnia (szt, g, ml)

@@ -130,6 +130,7 @@ export default function Recipes() {
             moved={moved}
             onAdd={(entry) => { setMoved(0); shopping.add(entry); }}
             onToggle={(id) => { setMoved(0); shopping.toggle(id); }}
+            onChangeAmount={(id, direction) => { setMoved(0); shopping.changeAmount(id, direction); }}
             onRemove={shopping.remove}
             onClear={() => { setMoved(0); shopping.clear(); }}
             onMoveToPantry={moveToPantry}

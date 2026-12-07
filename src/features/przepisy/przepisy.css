@@ -156,6 +156,15 @@
 .rc-shop__item.is-checked { background: var(--surface-2); }
 .rc-shop__actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
+/* Przyciski − / + przy pozycji listy zakupów (wygląd jak przy porcjach) */
+.rc-qty { display: inline-flex; align-items: center; gap: 4px; padding: 3px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); flex: none; }
+.rc-qty button {
+  width: 28px; height: 28px; border-radius: 50%; border: 0; background: var(--surface); color: var(--text-h);
+  font: inherit; font-size: 1.05rem; line-height: 1; cursor: pointer;
+}
+.rc-qty button:hover:not(:disabled) { color: var(--accent); }
+.rc-qty button:disabled { opacity: 0.4; cursor: default; }
+
 /* Ręczne dopisywanie do listy zakupów */
 .rc-add { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); }
 .rc-add__title { margin: 0; font-size: 1rem; }

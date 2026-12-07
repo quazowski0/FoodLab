@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
 import { formatAmount } from '../ingredients.js';
 import ShoppingForm from './ShoppingForm.jsx';
+import { canDecrease, canIncrease } from '../shoppingList.js';
 
-// Lista zakupów: ręczne dopisywanie, odhaczanie kupionych, przeniesienie ich do spiżarni
-export default function ShoppingList({ items, onAdd, onToggle, onRemove, onClear, onMoveToPantry, onRemoveChecked, moved }) {
+// Lista zakupów: ręczne dopisywanie, zmiana ilości (− / +), odhaczanie kupionych, przeniesienie ich do spiżarni
+export default function ShoppingList({ items, onAdd, onChangeAmount, onToggle, onRemove, onClear, onMoveToPantry, onRemoveChecked, moved }) {
   const checked = items.filter((x) => x.checked);
   const form = onAdd ? <ShoppingForm items={items} onAdd={onAdd} /> : null;
 
@@ -43,6 +44,12 @@ export default function ShoppingList({ items, onAdd, onToggle, onRemove, onClear
                 </span>
               </span>
             </label>
+            {onChangeAmount && (
+              <span className="rc-qty" role="group" aria-label={`Ilość: ${item.name}`}>
+                <button type="button" onClick={() => onChangeAmount(item.id, -1)} disabled={!canDecrease(item)} aria-label={`Mniej: ${item.name}`}>−</button>
+                <button type="button" onClick={() => onChangeAmount(item.id, 1)} disabled={!canIncrease(item)} aria-label={`Więcej: ${item.name}`}>+</button>
+              </span>
+            )}
             <button type="button" className="rc-icon-btn" onClick={() => onRemove(item.id)} aria-label={`Usuń z listy: ${item.name}`} title="Usuń">×</button>
           </li>
         ))}
