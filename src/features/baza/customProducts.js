@@ -17,7 +17,10 @@ function newId() {
   return `own-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-const MAX = 1000;
+// limity na 100 g: czysty tłuszcz ma 900 kcal, a makroskładniki nie mogą ważyć więcej niż sam produkt
+export const MAX_KCAL = 900;
+export const MAX_MACROS = 100;
+
 export const toNum = (v) => {
   const n = Number(String(v).trim().replace(',', '.'));
   return String(v).trim() !== '' && Number.isFinite(n) ? n : NaN;
@@ -34,34 +37,50 @@ export const toForm = (p) => ({
   carbs: p.nutrition?.carbs ?? '',
 });
 
-// Sprawdza formularz ręcznego dodania. Zwraca { error } albo { product }.
-export function buildCustomProduct(form) {
-  const name = form.name.trim();
-  if (!name) return { error: 'Wpisz nazwę produktu.' };
-  const keys = ['kcal', 'protein', 'fat', 'carbs'];
-  // wartości odżywcze są opcjonalne, ale jeśli wpisano choć jedną, trzeba podać wszystkie
-  const empty = keys.every((k) => String(form[k] ?? '').trim() === '');
-  const values = {};
-  if (!empty) for (const [key, label] of [['kcal', 'kalorie'], ['protein', 'białko'], ['fat', 'tłuszcze'], ['carbs', 'węglowodany']]) {
-    const n = toNum(form[key]);
-    if (Number.isNaN(n) || n < 0) return { error: `Podaj ${label} jako liczbę (0 lub więcej).` };
-    if (n > MAX) return { error: `Wartość „${label}” jest zbyt duża.` };
-    values[key] = Math.round(n * 10) / 10;
-  }
-  if (!empty && values.protein + values.fat + values.carbs > 100.5) {
-    return { error: 'Białko, tłuszcze i węglowodany na 100 g nie mogą razem przekraczać 100 g.' };
-  }
+const NUTRITION = [['kcal', 'kalorie'], ['protein', 'białko'], ['fat', 'tłuszcze'], ['carbs', 'węglowodany']];
+// wartości odżywcze są opcjonalne, ale jeśli wpisano choć jedną, trzeba podać wszystkie
+const noNutrition = (form) => NUTRITION.every(([key]) => String(form[key] ?? '').trim() === '');
+
+// Sprawdza formularz ręcznego dodania. Zwraca { pole: komunikat }, a pusty obiekt, gdy wszystko jest dobrze.
+// Klucz "macros" to wspólny błąd sumy białka, tłuszczów i węglowodanów.
+export function validateCustomProduct(form) {
+  const errors = {};
+  if (!form.name.trim()) errors.name = 'Wpisz nazwę produktu.';
   const barcode = form.barcode?.trim() ?? '';
-  if (barcode && !/^\d{8,14}$/.test(barcode)) return { error: 'Kod kreskowy to 8 do 14 cyfr albo zostaw puste pole.' };
+  if (barcode && !/^\d{8,14}$/.test(barcode)) errors.barcode = 'Kod kreskowy to 8 do 14 cyfr albo zostaw puste pole.';
+  if (noNutrition(form)) return errors;
+
+  let macros = 0;
+  for (const [key, label] of NUTRITION) {
+    const n = toNum(form[key]);
+    if (Number.isNaN(n) || n < 0) errors[key] = `Podaj ${label} jako liczbę (0 lub więcej).`;
+    else if (key === 'kcal' && n > MAX_KCAL) errors.kcal = `Najwyżej ${MAX_KCAL} kcal na 100 g.`;
+    else if (key !== 'kcal') macros += n;
+  }
+  // zaokrąglenie usuwa błąd dodawania ułamków w JS (np. 0.1 + 0.2 = 0.30000000000000004)
+  macros = Math.round(macros * 1000) / 1000;
+  if (macros > MAX_MACROS) {
+    errors.macros = `Białko, tłuszcze i węglowodany mają razem ${macros.toLocaleString('pl-PL')} g, a mogą mieć najwyżej ${MAX_MACROS} g na 100 g.`;
+  }
+  return errors;
+}
+
+// Zwraca { errors } albo { product }.
+export function buildCustomProduct(form) {
+  const errors = validateCustomProduct(form);
+  if (Object.keys(errors).length > 0) return { errors };
+  const nutrition = noNutrition(form)
+    ? null
+    : Object.fromEntries(NUTRITION.map(([key]) => [key, Math.round(toNum(form[key]) * 10) / 10]));
   return {
     product: {
       id: newId(),
-      name,
+      name: form.name.trim(),
       brand: form.brand?.trim() ?? '',
-      barcode,
+      barcode: form.barcode?.trim() ?? '',
       image: '',
       pack: null,
-      nutrition: empty ? null : values,
+      nutrition,
       source: 'reczne',
       addedAt: new Date().toISOString(),
     },
