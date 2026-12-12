@@ -2,8 +2,8 @@ import Thumb from './Thumb.jsx';
 
 const fmt = (n) => Number(n).toLocaleString('pl-PL', { maximumFractionDigits: 1 });
 
-// Jeden wynik na liście wyników
-export default function ProductRow({ product, selected, onSelect, onRemove, onEdit }) {
+// Jeden wynik na liście wyników. Pole "Porównaj" jest tylko tam, gdzie przekazano onCompare.
+export default function ProductRow({ product, selected, onSelect, onRemove, onEdit, compared = false, compareDisabled = false, onCompare }) {
   const n = product.nutrition;
   return (
     <li className="pd-row-wrap">
@@ -28,6 +28,12 @@ export default function ProductRow({ product, selected, onSelect, onRemove, onEd
           )}
         </span>
       </button>
+      {onCompare && (
+        <label className="pd-compare-check" title={compareDisabled ? 'Możesz porównać najwyżej 3 produkty' : undefined}>
+          <input type="checkbox" checked={compared} disabled={compareDisabled} onChange={() => onCompare(product)} aria-label={`Porównaj: ${product.name}`} />
+          <span>Porównaj</span>
+        </label>
+      )}
       {onEdit && (
         <button type="button" className="pd-icon-btn" onClick={() => onEdit(product)} aria-label={`Edytuj: ${product.name}`} title="Edytuj">
           ✎

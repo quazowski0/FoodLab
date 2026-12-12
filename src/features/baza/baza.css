@@ -125,6 +125,40 @@
 .pd-skeleton { height: 66px; border-radius: 14px; background: linear-gradient(90deg, var(--surface-2), var(--surface), var(--surface-2)); background-size: 200% 100%; animation: pd-shimmer 1.2s linear infinite; }
 @keyframes pd-shimmer { to { background-position: -200% 0; } }
 
+/* --- ostatnio oglądane --- */
+.pd-recent { display: flex; flex-direction: column; gap: 10px; }
+.pd-recent__title { margin: 0; font-size: 1rem; }
+.pd-recent__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.pd-recent__list li { max-width: 100%; }
+.pd-recent__item {
+  display: flex; align-items: baseline; gap: 8px; max-width: 100%; padding: 8px 12px; font: inherit; font-size: 0.88rem;
+  color: var(--text-h); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.pd-recent__item:hover { border-color: var(--accent); }
+.pd-recent__item[aria-current='true'] { border-color: var(--accent); background: var(--accent-soft); }
+.pd-recent__item small { color: var(--muted); white-space: nowrap; }
+.pd-recent__name { max-width: 26ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pd-recent .pd-detail { position: static; }
+
+/* --- porównanie produktów --- */
+.pd-compare-check {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  font-size: 0.75rem; color: var(--muted); cursor: pointer;
+}
+.pd-compare-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: inherit; }
+.pd-compare-check:has(input:disabled) { opacity: 0.5; cursor: not-allowed; }
+.pd-compare { display: flex; flex-direction: column; gap: 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+.pd-compare__title { margin: 0; }
+.pd-compare__scroll { overflow-x: auto; }
+.pd-compare__table { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 420px; }
+.pd-compare__table th, .pd-compare__table td { padding: 10px 12px; text-align: right; vertical-align: top; border-bottom: 1px solid var(--border); }
+.pd-compare__table th:first-child { text-align: left; }
+.pd-compare__table th { color: var(--text-h); font-weight: 650; font-size: 0.9rem; }
+.pd-compare__table td { color: var(--text-h); font-variant-numeric: tabular-nums; }
+.pd-compare__table small { display: block; color: var(--muted); font-weight: 400; }
+.pd-compare__name { display: block; overflow-wrap: anywhere; }
+
 /* --- karta szczegółów --- */
 .pd-detail {
   display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 16px;
@@ -162,7 +196,10 @@
 .pd-form__nums { display: grid; gap: 14px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .pd-input-unit { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.85rem; }
 .pd-form__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
-.pd-error { margin: 0 auto 0 0; color: var(--pd-error); font-size: 0.88rem; font-weight: 600; }
+.pd-field__error { margin: 0; color: var(--pd-error); font-size: 0.82rem; font-weight: 600; }
+.pd-form__nums + .pd-field__error { margin-top: 10px; }
+.pd-input[aria-invalid='true'] { border-color: var(--pd-error); }
+.pd-input[aria-invalid='true']:focus { box-shadow: 0 0 0 3px var(--pd-error-bg); }
 
 @media (max-width: 860px) {
   .pd-results.has-detail { grid-template-columns: minmax(0, 1fr); }
